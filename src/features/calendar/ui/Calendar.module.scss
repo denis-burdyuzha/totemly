@@ -44,8 +44,8 @@ $label-width: 48px;
 }
 
 .viewActive {
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--class-accent);
+  color: var(--class-accent-contrast);
 }
 
 .planTextBtn,
@@ -330,11 +330,11 @@ $label-width: 48px;
 }
 
 .weekDayToday {
-  color: var(--color-primary);
+  color: var(--class-accent-text);
 
   .weekDayNum {
-    background: var(--color-primary);
-    color: #fff;
+    background: var(--class-accent);
+    color: var(--class-accent-contrast);
   }
 }
 
@@ -474,7 +474,7 @@ $label-width: 48px;
     }
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary);
+      outline: 2px solid var(--class-accent);
       outline-offset: 1px;
     }
   }

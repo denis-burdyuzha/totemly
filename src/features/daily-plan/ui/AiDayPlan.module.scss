@@ -55,7 +55,7 @@
   padding: var(--space-1) 0;
   background: none;
   border: 0;
-  color: var(--color-primary);
+  color: var(--class-accent-text);
   font-size: var(--font-size-sm);
   font-family: inherit;
   cursor: pointer;
@@ -229,7 +229,7 @@
 
 .newBadge {
   background: color-mix(in srgb, var(--color-primary) 20%, transparent);
-  color: var(--color-primary);
+  color: var(--class-accent-text);
 }
 
 .noneBadge {

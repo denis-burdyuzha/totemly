@@ -1,4 +1,7 @@
-﻿import type { DayCompletionResult } from "@/entities/daily-report/model/dailyReportTypes";
+﻿import { useAppState } from "@/entities/auth/model/useAppState";
+import { classVoice } from "@/entities/character/model/classVoice";
+import { useCharacter } from "@/entities/character/model/useCharacter";
+import type { DayCompletionResult } from "@/entities/daily-report/model/dailyReportTypes";
 import { Card } from "@/shared/ui/Card/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState/ui/EmptyState";
 
@@ -29,6 +32,10 @@ interface DayCompletionViewProps {
 export function DayCompletionView({ result, isFresh = false }: DayCompletionViewProps) {
   const hasXp = result.totalXpGained > 0;
   const hasDeltas = result.attributeDeltas.length > 0;
+  // the class voice under the headline of a just confirmed report (docs/ai-context/classes.md)
+  const { session } = useAppState();
+  const { data: character } = useCharacter(session?.user?.id);
+  const voice = isFresh ? classVoice(character?.class, "report", result.totalXpGained) : null;
 
   return (
     <div className={styles.completionPage}>
@@ -36,6 +43,11 @@ export function DayCompletionView({ result, isFresh = false }: DayCompletionView
       <div className={styles.completionHero}>
         <span className={styles.completionLabel}>TODAY&apos;S PROGRESS</span>
         <h1 className={styles.completionTitle}>{isFresh ? "День завершён!" : "Итог дня"}</h1>
+        {voice && (
+          <p className={styles.completionVoice} data-testid="report-voice">
+            {voice}
+          </p>
+        )}
 
         {hasXp ? (
           <div className={styles.xpBadge}>

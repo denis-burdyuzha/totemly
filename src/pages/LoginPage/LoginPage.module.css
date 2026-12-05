@@ -73,7 +73,7 @@
 .linkButton {
   background: transparent;
   border: none;
-  color: var(--color-primary);
+  color: var(--class-accent-text);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   cursor: pointer;

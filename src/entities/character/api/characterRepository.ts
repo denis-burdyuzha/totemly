@@ -15,7 +15,7 @@ export const characterRepository = {
   async getCurrentCharacter(userId: string): Promise<Character | null> {
     const { data, error } = await supabase
       .from("characters")
-      .select("id, profile_id, name, class, level, total_xp, created_at")
+      .select("id, profile_id, name, class, level, total_xp, created_at, class_changed_at")
       .eq("profile_id", userId)
       .maybeSingle();
 
@@ -33,7 +33,14 @@ export const characterRepository = {
       level: data.level,
       totalXp: data.total_xp,
       createdAt: data.created_at,
+      classChangedAt: data.class_changed_at,
     };
+  },
+
+  /** change_class: once, in the first 7 days (CLASS_CHANGE_EXPIRED, CLASS_ALREADY_CHANGED, INVALID_CLASS) */
+  async changeClass(classId: string): Promise<void> {
+    const { error } = await supabase.rpc("change_class", { p_class: classId });
+    if (error) throw new Error(error.message);
   },
 
   /**

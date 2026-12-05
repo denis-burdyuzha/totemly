@@ -51,7 +51,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--class-accent);
     outline-offset: 2px;
   }
 }
@@ -145,7 +145,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--class-accent);
     outline-offset: 2px;
   }
 }
@@ -301,7 +301,7 @@
 
 .friendLink {
   font-size: var(--font-size-sm);
-  color: var(--color-primary);
+  color: var(--class-accent-text);
 }
 
 .reportLink {

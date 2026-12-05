@@ -479,6 +479,7 @@ export type Database = {
       characters: {
         Row: {
           class: string | null;
+          class_changed_at: string | null;
           created_at: string;
           id: string;
           level: number;
@@ -490,6 +491,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           class?: string | null;
+          class_changed_at?: string | null;
           created_at?: string;
           id?: string;
           level?: number;
@@ -500,6 +502,7 @@ export type Database = {
         };
         Update: {
           class?: string | null;
+          class_changed_at?: string | null;
           created_at?: string;
           id?: string;
           level?: number;
@@ -1584,6 +1587,7 @@ export type Database = {
         Returns: Json;
       };
       cancel_challenge: { Args: { p_challenge_id: string }; Returns: boolean };
+      change_class: { Args: { p_class: string }; Returns: Json };
       complete_onboarding: {
         Args: {
           p_character_name: string;

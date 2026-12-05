@@ -36,6 +36,7 @@ import { SkillCard, SkillTitlePlate } from "@/entities/character/ui/SkillBadge";
 import { StreakBlock } from "@/entities/character/ui/Streak";
 import { AwardsBadge, useMyAwards } from "@/entities/league";
 import { useProfile } from "@/entities/profile/model/useProfile";
+import { ClassCardSheet } from "@/features/class-card/ui/ClassCardSheet";
 import { FriendsToday } from "@/features/friends/ui/FriendsToday";
 import { OgImagesSync } from "@/features/og/ui/OgImagesSync";
 import { SkillSheet } from "@/features/skills/ui/SkillSheet";
@@ -249,6 +250,7 @@ const HomePage = () => {
   const { data: profile } = useProfile(userId);
   const gains = useRecentGains(userId);
   const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
+  const [classCardOpen, setClassCardOpen] = useState(false);
   const sealCount = (seals?.duelWin ?? 0) + (seals?.alliance ?? 0);
 
   if (isLoading) {
@@ -374,10 +376,18 @@ const HomePage = () => {
 
           {charClass && (
             <div className={styles.heroClass}>
-              <Badge variant="primary">
-                {charClass.avatarIcon}&nbsp;{charClass.name} ·{" "}
-                {formName(charClass.id, assetTierForLevel(character.level))}
-              </Badge>
+              <button
+                type="button"
+                className={styles.heroClassButton}
+                onClick={() => setClassCardOpen(true)}
+                aria-label={`Карточка класса: ${charClass.name}`}
+                data-testid="hero-class"
+              >
+                <Badge variant="primary">
+                  {charClass.avatarIcon}&nbsp;{charClass.name} ·{" "}
+                  {formName(charClass.id, assetTierForLevel(character.level))}
+                </Badge>
+              </button>
             </div>
           )}
 
@@ -526,7 +536,15 @@ const HomePage = () => {
         attributeValues={avatarParams.attributeValues}
         today={today}
         dayStartTime={dayStartTime}
+        classId={character.class}
         onClose={() => setSelectedSkillId(null)}
+      />
+      <ClassCardSheet
+        open={classCardOpen}
+        onClose={() => setClassCardOpen(false)}
+        character={character}
+        avatarParams={avatarParams}
+        attributeValues={avatarParams.attributeValues}
       />
     </div>
   );

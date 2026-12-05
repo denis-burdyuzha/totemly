@@ -45,6 +45,9 @@ export function assetTierForLevel(level: number): 1 | 2 | 3 | 4 | 5 {
   return 5;
 }
 
+/** The first level of each asset tier 1..5 (the inverse of assetTierForLevel) */
+export const TIER_START_LEVELS = [1, 3, 10, 20, 35] as const;
+
 /**
  * «Halfway» steps inside a tier (no new assets): how many are reached at this level.
  * Tier 2 — level 6, tier 3 — 15, tier 4 — 27, tier 5 — 50 and again 75.

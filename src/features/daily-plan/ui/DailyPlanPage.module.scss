@@ -63,7 +63,9 @@
   border-radius: var(--radius-sm);
   border: 2px solid var(--color-border);
   background: transparent;
-  transition: background 200ms ease, border-color 200ms ease;
+  transition:
+    background 200ms ease,
+    border-color 200ms ease;
   margin-top: 2px;
 }
 
@@ -105,7 +107,7 @@
 
 .questXp {
   font-size: var(--font-size-xs);
-  color: var(--color-primary);
+  color: var(--class-accent-text);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -119,7 +121,7 @@
 
 .questSkill {
   font-size: var(--font-size-xs);
-  color: var(--color-primary);
+  color: var(--class-accent-text);
   background: rgb(99 102 241 / 12%);
   padding: 1px 6px;
   border-radius: var(--radius-full);
@@ -152,7 +154,8 @@
   border-radius: var(--radius-full);
   box-shadow: 0 4px 20px rgb(0 0 0 / 30%);
   pointer-events: none;
-  animation: toastIn 300ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+  animation:
+    toastIn 300ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
     toastOut 300ms ease 1700ms forwards;
 }
 
@@ -218,17 +221,19 @@
   font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 150ms, color 150ms;
+  transition:
+    background 150ms,
+    color 150ms;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--class-accent);
     outline-offset: 2px;
   }
 }
 
 .dayToggleActive {
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--class-accent);
+  color: var(--class-accent-contrast);
 }
 
 .addToggleBtn {
@@ -245,12 +250,15 @@
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
-  transition: border-color 150ms, color 150ms, background 150ms;
+  transition:
+    border-color 150ms,
+    color 150ms,
+    background 150ms;
 }
 
 .addToggleBtn:hover {
   border-color: var(--color-primary);
-  color: var(--color-primary);
+  color: var(--class-accent-text);
   background: rgb(99 102 241 / 5%);
 }
 
@@ -326,7 +334,7 @@
 .skillHint {
   margin: 0;
   font-size: var(--font-size-xs);
-  color: var(--color-primary);
+  color: var(--class-accent-text);
   opacity: 0.8;
 }
 
@@ -356,8 +364,8 @@
 .btnPrimary {
   flex: 1;
   padding: var(--space-2) var(--space-4);
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--class-accent);
+  color: var(--class-accent-contrast);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   border: none;
@@ -456,7 +464,7 @@
 .tagChipSelected {
   border-color: var(--color-primary);
   background: rgb(99 102 241 / 16%);
-  color: var(--color-primary);
+  color: var(--class-accent-text);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -470,4 +478,3 @@
   gap: var(--space-2);
   margin-top: var(--space-2);
 }
-

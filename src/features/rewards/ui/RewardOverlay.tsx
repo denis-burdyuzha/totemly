@@ -1,14 +1,22 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
+import { useAppState } from "@/entities/auth/model/useAppState";
 import {
   ATTRIBUTE_COLORS,
   ATTRIBUTE_LABELS_RU,
   isAttributeKey,
 } from "@/entities/character/model/aspect";
+import { CLASS_META } from "@/entities/character/model/classMeta";
+import { classVoice } from "@/entities/character/model/classVoice";
+import { formAvatarParams } from "@/entities/character/model/formAvatar";
+import { formName } from "@/entities/character/model/formNames";
 import { RELIC_THRESHOLDS, romanTier } from "@/entities/character/model/relics";
 import { getSkillColor } from "@/entities/character/model/skillPresentation";
+import type { CharacterClassId } from "@/entities/character/model/types";
+import { useCharacter } from "@/entities/character/model/useCharacter";
 import { AttributeRune } from "@/entities/character/ui/AttributeRuneRing";
+import { ModularAvatar } from "@/entities/character/ui/ModularAvatar/ModularAvatar";
 import { Relic, relicMaterialColor } from "@/entities/character/ui/Relic";
 import { Button } from "@/shared/ui/Button/ui/Button";
 import { type ImpactHandle, ImpactLayer, impactVibrate, shakeElement } from "@/shared/ui/impact";
@@ -19,23 +27,115 @@ import styles from "./RewardOverlay.module.scss";
 
 /** The current reward of the queue: LevelUp, «Получена реликвия» or «Сила 11 → 12» */
 export function RewardOverlay({ reward, onNext }: { reward: Reward | null; onNext: () => void }) {
+  // the class voice (docs/ai-context/classes.md): the character is in the query cache on every app page
+  const { session } = useAppState();
+  const { data: character } = useCharacter(session?.user?.id);
+  const classId = character?.class ?? null;
   if (!reward) return null;
-  if (reward.kind === "level") return <LevelUp level={reward.level} onComplete={onNext} />;
+  if (reward.kind === "level") {
+    return (
+      <LevelUp
+        level={reward.level}
+        subtitle={classVoice(classId, "levelUp", reward.level)}
+        onComplete={onNext}
+      />
+    );
+  }
+  if (reward.kind === "form") {
+    return classId ? (
+      <FormReward key={reward.tier} reward={reward} classId={classId} onNext={onNext} />
+    ) : null;
+  }
   if (reward.kind === "attributes") return <AttributeReward reward={reward} onNext={onNext} />;
   return (
     <RelicReward
       key={`${reward.relic.skillId}-${reward.relic.tier}`}
       reward={reward}
+      voice={classVoice(classId, "relic", reward.relic.tier)}
       onNext={onNext}
     />
   );
 }
 
+/** «Новая форма»: the creature of the new tier slams in with a hit in the class colour + the class voice */
+function FormReward({
+  reward,
+  classId,
+  onNext,
+}: {
+  reward: Extract<Reward, { kind: "form" }>;
+  classId: CharacterClassId;
+  onNext: () => void;
+}) {
+  const reduce = useReducedMotion() ?? false;
+  const impact = useRef<ImpactHandle>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const avatarRef = useRef<HTMLDivElement>(null);
+  const accent = CLASS_META[classId].accent;
+  const params = useMemo(() => formAvatarParams(classId, reward.tier), [classId, reward.tier]);
+
+  useEffect(() => {
+    if (reduce) return;
+    const t = window.setTimeout(() => {
+      const r = avatarRef.current?.getBoundingClientRect();
+      if (!r) return;
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      impact.current?.flash(accent, 0.5);
+      impact.current?.shockwave(x, y, accent, 280);
+      impact.current?.burst(x, y, { count: 28, colors: [accent, "#ffffff"] });
+      shakeElement(contentRef.current, 8);
+      impactVibrate();
+    }, 420);
+    return () => window.clearTimeout(t);
+  }, [reduce, accent]);
+
+  return (
+    <div
+      className={styles.overlay}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="form-reward-title"
+      data-testid="form-reward"
+    >
+      <div ref={contentRef} className={styles.content}>
+        <p id="form-reward-title" className={styles.label}>
+          Новая форма
+        </p>
+        <motion.div
+          ref={avatarRef}
+          {...(reduce
+            ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.3 } }
+            : {
+                initial: { scale: 0.4, opacity: 0 },
+                animate: { scale: [0.4, 1.2, 0.95, 1], opacity: [0, 1, 1, 1] },
+                transition: { duration: 0.7, times: [0, 0.6, 0.8, 1], ease: "easeOut" },
+              })}
+        >
+          <ModularAvatar params={params} size={150} />
+        </motion.div>
+        <p className={styles.text} data-testid="form-reward-name">
+          {formName(classId, reward.tier)}
+        </p>
+        <p className={styles.voice} data-testid="form-reward-voice">
+          {classVoice(classId, "newForm", reward.tier)}
+        </p>
+        <Button autoFocus onClick={onNext} data-testid="form-reward-next">
+          Дальше
+        </Button>
+      </div>
+      <ImpactLayer ref={impact} />
+    </div>
+  );
+}
+
 function RelicReward({
   reward,
+  voice,
   onNext,
 }: {
   reward: Extract<Reward, { kind: "relic" }>;
+  voice: string | null;
   onNext: () => void;
 }) {
   const { relic } = reward;
@@ -129,6 +229,11 @@ function RelicReward({
         >
           {text}
         </motion.p>
+        {voice && (
+          <p className={styles.voice} data-testid="relic-reward-voice">
+            {voice}
+          </p>
+        )}
         <Button autoFocus onClick={onNext} data-testid="relic-reward-next">
           Дальше
         </Button>

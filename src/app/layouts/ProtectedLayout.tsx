@@ -1,6 +1,8 @@
 import { Navigate, Outlet } from "react-router-dom";
 
 import { useAppState } from "@/entities/auth/model/useAppState";
+import { useClassAccent } from "@/entities/character/model/classAccent";
+import { useCharacter } from "@/entities/character/model/useCharacter";
 import { useTimezoneSync } from "@/entities/profile/model/useTimezoneSync";
 import { useClaimPendingChallenge } from "@/features/challenges/model/useClaimPendingChallenge";
 import { useClaimPendingFriendCode } from "@/features/friends/model/useClaimPendingFriendCode";
@@ -20,6 +22,9 @@ export const ProtectedLayout = () => {
   useClaimPendingFriendCode(appState === "ready");
   // a challenge link accepted before sign-up / sign-in: accept it now («Вызов принят!»)
   useClaimPendingChallenge(appState === "ready");
+  // the interface colour of the character's class (docs/ai-context/classes.md)
+  const { data: character } = useCharacter(appState === "ready" ? session?.user?.id : undefined);
+  useClassAccent(character?.class);
 
   if (appState === "loading") {
     return <LoadingScreen />;

@@ -17,6 +17,7 @@
     "eval:day-report": "vitest run --config vitest.eval.config.ts scripts/evalDayReport.eval.ts",
     "build:assets": "node scripts/buildCreatureAssets.mjs",
     "eval:day-plan": "vitest run --config vitest.eval.config.ts scripts/evalDayPlan.eval.ts",
+    "eval:onboarding": "vitest run --config vitest.eval.config.ts scripts/evalOnboarding.eval.ts",
     "sim:enable": "tsx scripts/sim/cli.ts enable",
     "sim:seed": "tsx scripts/sim/cli.ts seed",
     "sim:morning": "tsx scripts/sim/cli.ts morning",

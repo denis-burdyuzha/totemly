@@ -1011,6 +1011,7 @@ export type Database = {
           og_hash: string | null;
           og_updated_at: string | null;
           onboarding_completed: boolean;
+          onboarding_profile: Json | null;
           public_profile: boolean;
           share_daily_summary: boolean;
           timezone: string | null;
@@ -1031,6 +1032,7 @@ export type Database = {
           og_hash?: string | null;
           og_updated_at?: string | null;
           onboarding_completed?: boolean;
+          onboarding_profile?: Json | null;
           public_profile?: boolean;
           share_daily_summary?: boolean;
           timezone?: string | null;
@@ -1050,6 +1052,7 @@ export type Database = {
           og_hash?: string | null;
           og_updated_at?: string | null;
           onboarding_completed?: boolean;
+          onboarding_profile?: Json | null;
           public_profile?: boolean;
           share_daily_summary?: boolean;
           timezone?: string | null;
@@ -1592,9 +1595,9 @@ export type Database = {
         Args: {
           p_character_name: string;
           p_class_id: string;
+          p_day_start_time?: string;
           p_local_date?: string;
-          p_starting_directions: string[];
-          p_username: string;
+          p_onboarding_profile?: Json;
         };
         Returns: Json;
       };

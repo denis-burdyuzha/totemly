@@ -1,147 +1,264 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import type { User } from "@supabase/supabase-js";
+import { useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { ProgressBar } from "@/shared/ui/ProgressBar/ui/ProgressBar";
+import { characterNameErrorMessage } from "@/entities/character/model/characterName";
+import { useClassAccent } from "@/entities/character/model/classAccent";
+import { type BedtimeChoice, bedtimeToDayStart } from "@/entities/profile/model/bedtime";
+import { saveBedtimeChoice } from "@/entities/profile/model/bedtimeChoice";
+import { supabase } from "@/shared/api/supabase/client";
 
+import { recommendClass } from "../api/onboardingClassifyApi";
 import { onboardingRepository } from "../api/onboardingRepository";
-import { type OnboardingFormValues, onboardingSchema, stepFields } from "../model/schema";
-import { ClassStep } from "./ClassStep";
-import { ConfirmationStep } from "./ConfirmationStep";
-import { DirectionsStep } from "./DirectionsStep";
-import { IdentityStep } from "./IdentityStep";
-import { IntroStep } from "./IntroStep";
-import styles from "./OnboardingPage.module.css";
+import {
+  canFinish,
+  clearDraft,
+  draftFromMetadata,
+  EMPTY_DRAFT,
+  loadDraft,
+  type OnboardingDraft,
+  type OnboardingStep,
+  saveDraft,
+} from "../model/draft";
+import { Q1_OPTIONS, Q1_TEXT, Q2_OPTIONS, Q2_TEXT } from "../model/quiz";
+import styles from "./Onboarding.module.scss";
+import { BedtimeStep } from "./steps/BedtimeStep";
+import { ChoiceStep } from "./steps/ChoiceStep";
+import { ClassReveal } from "./steps/ClassReveal";
+import { MatchingStep } from "./steps/MatchingStep";
+import { NameStep } from "./steps/NameStep";
+import { RegisterStep } from "./steps/RegisterStep";
+import { StepProgress } from "./steps/StepProgress";
+import { TextStep } from "./steps/TextStep";
+import { WelcomeStep } from "./steps/WelcomeStep";
 
-const TOTAL_FORM_STEPS = 3;
-
-const depthVariants = {
-  initial: (direction: number) => ({
-    opacity: 0,
-    scale: direction > 0 ? 1.35 : 0.82,
-    z: direction > 0 ? 240 : -240,
-  }),
-  animate: {
-    opacity: 1,
-    scale: 1,
-    z: 0,
-  },
-  exit: (direction: number) => ({
-    opacity: 0,
-    scale: direction > 0 ? 0.82 : 1.35,
-    z: direction > 0 ? -240 : 240,
-  }),
+const MATCHING_MIN_MS = 1200;
+/** the auto-advance after a tap on a card: long enough to see the choice */
+const PICK_DELAY_MS = 220;
+const QUESTION_STEPS: readonly OnboardingStep[] = ["q1", "q2", "text", "name"];
+const BACK: Partial<Record<OnboardingStep, OnboardingStep>> = {
+  q1: "welcome",
+  q2: "q1",
+  text: "q2",
+  name: "text",
 };
+const NEEDS_CLASS: readonly OnboardingStep[] = ["reveal", "register", "bedtime"];
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * The draft as it should be for this session state: resumes the email / Google return at the bedtime, skips the
+ * sign-up when a session already exists, and never leaves a step that needs a class without one.
+ */
+function settle(d: OnboardingDraft, user: User | null): OnboardingDraft {
+  let next = d;
+  if (user && !canFinish(next)) next = draftFromMetadata(user.user_metadata) ?? next;
+  if (user && next.step === "register") next = { ...next, step: "bedtime", pendingEmail: null };
+  if (!user && next.step === "bedtime") next = { ...next, step: "register" };
+  return sanitize(next);
+}
+
+/** Without a session decision: no matching without both answers, no class step without a class */
+function sanitize(d: OnboardingDraft): OnboardingDraft {
+  if (d.step === "matching" && (!d.q1 || !d.q2)) return { ...d, step: "q1" };
+  if (NEEDS_CLASS.includes(d.step) && !canFinish(d)) return { ...d, step: "welcome" };
+  return d;
+}
 
 export function OnboardingPage() {
   const navigate = useNavigate();
-  const [step, setStep] = useState(0);
+  const queryClient = useQueryClient();
+  const [draft, setDraft] = useState<OnboardingDraft>(() => sanitize(loadDraft() ?? EMPTY_DRAFT));
+  /** undefined while the session is loading */
+  const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [fixingName, setFixingName] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [finishError, setFinishError] = useState<string | null>(null);
   const [direction, setDirection] = useState<1 | -1>(1);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const done = useRef(false);
 
-  const form = useForm<OnboardingFormValues, object, OnboardingFormValues>({
-    resolver: zodResolver(onboardingSchema),
-    defaultValues: {
-      username: "",
-      characterName: "",
-      classId: "" as OnboardingFormValues["classId"],
-      startingDirections: [],
-    },
-    mode: "onTouched",
-  });
+  const update = useCallback((patch: Partial<OnboardingDraft>, dir: 1 | -1 = 1) => {
+    setDirection(dir);
+    setDraft((d) => ({ ...d, ...patch }));
+  }, []);
 
-  const goNext = async () => {
-    let fieldsToValidate: readonly string[] = [];
+  useEffect(() => {
+    if (!done.current) saveDraft(draft);
+  }, [draft]);
 
-    if (step === 1) fieldsToValidate = stepFields.identity;
-    if (step === 2) fieldsToValidate = stepFields.character;
-    if (step === 3) fieldsToValidate = stepFields.directions;
+  // the session decides the sign-up / bedtime steps (and brings the draft from user_metadata)
+  useEffect(() => {
+    let alive = true;
+    const apply = (next: User | null) => {
+      if (!alive) return;
+      setUser(next);
+      setDraft((d) => settle(d, next));
+    };
+    void supabase.auth.getSession().then(({ data }) => apply(data.session?.user ?? null));
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => apply(session?.user ?? null));
+    return () => {
+      alive = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
-    if (fieldsToValidate.length > 0) {
-      const isValid = await form.trigger(fieldsToValidate as never);
-      if (!isValid) return;
-    }
+  // matching: onboarding-classify (or the client rule) and at least 1.2 s of «Ищем твой тотем…»
+  useEffect(() => {
+    if (draft.step !== "matching") return;
+    const { q1, q2, text } = draft;
+    if (!q1 || !q2) return; // sanitize() never leaves the matching step without both answers
+    let cancelled = false;
+    void Promise.all([recommendClass(q1, q2, text), sleep(MATCHING_MIN_MS)]).then(([rec]) => {
+      if (!cancelled) update({ recommendation: rec, chosenClass: rec.class, step: "reveal" });
+    });
+    return () => {
+      cancelled = true;
+    };
+    // only entering the step starts a request
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft.step]);
 
-    setDirection(1);
-    setStep((current) => current + 1);
-  };
+  useClassAccent(NEEDS_CLASS.includes(draft.step) ? draft.chosenClass : null);
 
-  const goBack = () => {
-    setDirection(-1);
-    setStep((current) => Math.max(0, current - 1));
-  };
-
-  const handleStart = () => {
-    setDirection(1);
-    setStep(1);
-  };
-
-  const handleComplete = async () => {
-    setIsSubmitting(true);
-    setSubmitError(null);
-
+  async function finish(choice: BedtimeChoice) {
+    setBusy(true);
+    setFinishError(null);
     try {
-      const values = form.getValues();
-      await onboardingRepository.complete(values);
-      navigate("/app", { replace: true });
-    } catch (error) {
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : "Не удалось завершить онбординг. Попробуй ещё раз.",
-      );
+      await onboardingRepository.complete(draft, bedtimeToDayStart(choice));
+      saveBedtimeChoice(choice);
+      done.current = true;
+      clearDraft();
+      await queryClient.invalidateQueries();
+      navigate("/app/plan?first=1", { replace: true });
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : "";
+      if (/NAME_NOT_ALLOWED|INVALID_NAME/.test(raw)) {
+        setNameError(characterNameErrorMessage(err));
+        setFixingName(true);
+        update({ step: "name" }, -1);
+      } else if (/already completed/i.test(raw)) {
+        done.current = true;
+        clearDraft();
+        navigate("/app", { replace: true });
+      } else {
+        setFinishError("Не удалось создать героя — проверь соединение и попробуй ещё раз.");
+      }
     } finally {
-      setIsSubmitting(false);
+      setBusy(false);
     }
+  }
+
+  const pickThen = (patch: Partial<OnboardingDraft>, next: OnboardingStep) => {
+    setDraft((d) => ({ ...d, ...patch }));
+    setTimeout(() => update({ step: next }), PICK_DELAY_MS);
   };
+
+  const questionIndex = QUESTION_STEPS.indexOf(draft.step);
+  const back = BACK[draft.step];
+  const waitingForSession = user === undefined && NEEDS_CLASS.includes(draft.step);
 
   return (
-    <div className={styles.page}>
-      <div className={styles.ambientGlow} />
-      <div className={styles.container}>
-        {step > 0 && step <= TOTAL_FORM_STEPS && (
-          <ProgressBar
-            value={step}
-            max={TOTAL_FORM_STEPS}
-            label={`Шаг ${step} / ${TOTAL_FORM_STEPS}`}
-          />
-        )}
-
-        <div className={styles.stepWrapper}>
-          <AnimatePresence mode="wait" custom={direction}>
+    <MotionConfig reducedMotion="user">
+      <div className={styles.page}>
+        <div className={styles.glow} aria-hidden="true" />
+        <div className={styles.container}>
+          {questionIndex >= 0 && (
+            <StepProgress
+              current={questionIndex + 1}
+              total={QUESTION_STEPS.length}
+              {...(back ? { onBack: () => update({ step: back }, -1) } : {})}
+            />
+          )}
+          <AnimatePresence mode="wait" custom={direction} initial={false}>
             <motion.div
-              key={step}
+              key={draft.step}
               custom={direction}
-              variants={depthVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              transition={{
-                duration: 0.5,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className={styles.stepContent}
+              initial={{ opacity: 0, x: direction * 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: direction * -24 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
             >
-              {step === 0 && <IntroStep onStart={handleStart} />}
-              {step === 1 && <IdentityStep form={form} onNext={goNext} />}
-              {step === 2 && <ClassStep form={form} onNext={goNext} onBack={goBack} />}
-              {step === 3 && <DirectionsStep form={form} onNext={goNext} onBack={goBack} />}
-              {step === 4 && (
-                <ConfirmationStep
-                  values={form.getValues()}
-                  onConfirm={handleComplete}
-                  onBack={goBack}
-                  isSubmitting={isSubmitting}
-                  error={submitError}
-                />
+              {waitingForSession ? null : (
+                <>
+                  {draft.step === "welcome" && (
+                    <WelcomeStep
+                      onStart={() => update({ step: "q1" })}
+                      onLogin={() => navigate("/login")}
+                    />
+                  )}
+                  {draft.step === "q1" && (
+                    <ChoiceStep
+                      title={Q1_TEXT}
+                      options={Q1_OPTIONS}
+                      value={draft.q1}
+                      onPick={(q1) => pickThen({ q1 }, "q2")}
+                    />
+                  )}
+                  {draft.step === "q2" && (
+                    <ChoiceStep
+                      title={Q2_TEXT}
+                      options={Q2_OPTIONS}
+                      value={draft.q2}
+                      onPick={(q2) => pickThen({ q2 }, "text")}
+                    />
+                  )}
+                  {draft.step === "text" && (
+                    <TextStep
+                      value={draft.text}
+                      onChange={(text) => setDraft((d) => ({ ...d, text }))}
+                      onNext={() => update({ step: "name" })}
+                      onSkip={() => update({ text: "", step: "name" })}
+                    />
+                  )}
+                  {draft.step === "name" && (
+                    <NameStep
+                      value={draft.name}
+                      serverError={nameError}
+                      onNext={(name) => {
+                        setNameError(null);
+                        if (fixingName) {
+                          setFixingName(false);
+                          update({ name, step: "bedtime" });
+                        } else {
+                          update({ name, step: "matching" });
+                        }
+                      }}
+                    />
+                  )}
+                  {draft.step === "matching" && <MatchingStep />}
+                  {draft.step === "reveal" && draft.chosenClass && (
+                    <ClassReveal
+                      classId={draft.chosenClass}
+                      recommendedClass={draft.recommendation?.class ?? null}
+                      line={draft.recommendation?.line ?? null}
+                      name={draft.name}
+                      onAccept={() => update({ step: user ? "bedtime" : "register" })}
+                      onChangeClass={(chosenClass) => setDraft((d) => ({ ...d, chosenClass }))}
+                    />
+                  )}
+                  {draft.step === "register" && (
+                    <RegisterStep
+                      draft={draft}
+                      onBeforeRedirect={() => saveDraft({ ...draft, step: "bedtime" })}
+                      onAwaitEmail={(pendingEmail) => setDraft((d) => ({ ...d, pendingEmail }))}
+                      onChangeEmail={() => setDraft((d) => ({ ...d, pendingEmail: null }))}
+                      onLogin={() => navigate("/login")}
+                    />
+                  )}
+                  {draft.step === "bedtime" && (
+                    <BedtimeStep busy={busy} error={finishError} onFinish={(c) => void finish(c)} />
+                  )}
+                </>
               )}
             </motion.div>
           </AnimatePresence>
         </div>
       </div>
-    </div>
+    </MotionConfig>
   );
 }

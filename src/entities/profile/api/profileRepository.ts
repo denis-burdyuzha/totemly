@@ -15,7 +15,7 @@ export const profileRepository = {
     const { data, error } = await supabase
       .from("profiles")
       .select(
-        "id, username, display_name, day_start_time, timezone, share_daily_summary, handle, handle_changed_at, public_profile, og_hash, og_updated_at",
+        "id, username, display_name, day_start_time, timezone, share_daily_summary, handle, handle_changed_at, public_profile, og_hash, og_updated_at, onboarding_profile",
       )
       .eq("id", userId)
       .maybeSingle();
@@ -33,6 +33,7 @@ export const profileRepository = {
       publicProfile: data.public_profile,
       ogHash: data.og_hash,
       ogUpdatedAt: data.og_updated_at,
+      onboardingGoals: goalsOf(data.onboarding_profile),
     };
   },
 
@@ -65,3 +66,10 @@ export const profileRepository = {
     if (error) throw new Error(error.message);
   },
 };
+
+/** The goals from profiles.onboarding_profile (strings only) */
+function goalsOf(profile: unknown): string[] {
+  if (!profile || typeof profile !== "object") return [];
+  const goals = (profile as { goals?: unknown }).goals;
+  return Array.isArray(goals) ? goals.filter((g): g is string => typeof g === "string") : [];
+}

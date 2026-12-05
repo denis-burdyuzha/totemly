@@ -11,11 +11,3 @@ export interface CharacterClass {
 
 export type AttributeKey =
   "endurance" | "intelligence" | "social" | "strength" | "discipline" | "creativity" | "focus";
-
-export type StartingDirectionId =
-  "programming" | "fitness" | "learning" | "career" | "finance" | "social" | "creativity";
-
-export interface StartingDirection {
-  id: StartingDirectionId;
-  label: string;
-}

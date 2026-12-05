@@ -17,4 +17,6 @@ export interface Profile {
   /** the hash of what the uploaded og images show (null — none uploaded yet) */
   ogHash: string | null;
   ogUpdatedAt: string | null;
+  /** goals the user named in the onboarding (profiles.onboarding_profile.goals, read-only) */
+  onboardingGoals?: string[];
 }

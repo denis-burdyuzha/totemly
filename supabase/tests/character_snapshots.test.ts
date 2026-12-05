@@ -171,8 +171,8 @@ describe("character snapshots", () => {
     const res = await asUser<{ r: { character_id: string } }>(
       db,
       USER_C,
-      "select public.complete_onboarding($1, $2, $3, $4, $5) as r",
-      ["user_c", "Гамма", "creator", ["fitness"], "2026-11-24"],
+      "select public.complete_onboarding($1, $2, '04:00', null, $3) as r",
+      ["Гамма", "creator", "2026-11-24"],
     );
     const characterId = res.rows[0]?.r.character_id ?? "";
     const rows = await snapshotsOf(characterId);

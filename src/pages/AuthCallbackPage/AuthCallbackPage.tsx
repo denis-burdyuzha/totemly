@@ -1,15 +1,24 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { onboardingRepository } from "@/features/onboarding/api/onboardingRepository";
+import {
+  canFinish,
+  draftFromMetadata,
+  loadDraft,
+  saveDraft,
+} from "@/features/onboarding/model/draft";
 import { supabase } from "@/shared/api/supabase/client";
 import { Button } from "@/shared/ui/Button/ui/Button";
 import { LoadingScreen } from "@/shared/ui/LoadingScreen/LoadingScreen";
 
+/**
+ * The return from Google / the confirmation letter. Never creates the character itself: an unfinished onboarding
+ * (the local draft, or the one saved in user_metadata at the email sign-up) goes back to /onboarding at the bedtime
+ * step; otherwise → /app or /onboarding by whether a character exists.
+ */
 export function AuthCallbackPage() {
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
-  const hasCompletedRef = useRef(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -25,39 +34,24 @@ export function AuthCallbackPage() {
           return;
         }
 
-        const draftString = localStorage.getItem("dayforge:onboarding:draft");
-
-        if (draftString) {
-          if (hasCompletedRef.current) return;
-          hasCompletedRef.current = true;
-
-          try {
-            const draft = JSON.parse(draftString);
-            await onboardingRepository.complete(draft);
-            localStorage.removeItem("dayforge:onboarding:draft");
-            if (isMounted) navigate("/app", { replace: true });
-            return;
-          } catch (err) {
-            console.error("Failed to complete onboarding from draft:", err);
-            hasCompletedRef.current = false;
-            localStorage.removeItem("dayforge:onboarding:draft");
-          }
-        }
-
-        // If no draft or draft completion failed, check if character exists
         const { data: character } = await supabase
           .from("characters")
           .select("id")
           .eq("profile_id", session.user.id)
           .maybeSingle();
-
-        if (isMounted) {
-          if (character) {
-            navigate("/app", { replace: true });
-          } else {
-            navigate("/onboarding", { replace: true });
-          }
+        if (!isMounted) return;
+        if (character) {
+          navigate("/app", { replace: true });
+          return;
         }
+
+        const local = loadDraft();
+        const draft =
+          local && canFinish(local)
+            ? { ...local, step: "bedtime" as const, pendingEmail: null }
+            : draftFromMetadata(session.user.user_metadata);
+        if (draft) saveDraft(draft);
+        navigate("/onboarding", { replace: true });
       } catch (err) {
         console.error("Auth callback error:", err);
         if (isMounted) {
@@ -68,7 +62,7 @@ export function AuthCallbackPage() {
       }
     };
 
-    handleCallback();
+    void handleCallback();
 
     return () => {
       isMounted = false;

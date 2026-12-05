@@ -1,4 +1,4 @@
-import type { CharacterClass, StartingDirection } from "./types";
+import type { CharacterClass } from "./types";
 
 export const characterClasses: CharacterClass[] = [
   {
@@ -41,14 +41,4 @@ export const characterClasses: CharacterClass[] = [
     avatarIcon: "🧭",
     accentColor: "#3fa463",
   },
-];
-
-export const startingDirections: StartingDirection[] = [
-  { id: "programming", label: "Программирование" },
-  { id: "fitness", label: "Фитнес" },
-  { id: "learning", label: "Обучение" },
-  { id: "career", label: "Карьера" },
-  { id: "finance", label: "Финансы" },
-  { id: "social", label: "Социальное" },
-  { id: "creativity", label: "Творчество" },
 ];

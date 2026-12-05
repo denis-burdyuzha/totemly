@@ -120,10 +120,7 @@ describe("character name rules", () => {
       [USER_C],
     );
     const onboard = (name: string) =>
-      asUser(db, USER_C, "select public.complete_onboarding($1, $2, 'warrior', '{}') as r", [
-        "user_c",
-        name,
-      ]);
+      asUser(db, USER_C, "select public.complete_onboarding($1, 'warrior') as r", [name]);
     await expect(onboard("Сучка")).rejects.toThrow(/NAME_NOT_ALLOWED/);
     await expect(onboard("!")).rejects.toThrow(/INVALID_NAME/);
     const none = await db.query<{ n: number }>(

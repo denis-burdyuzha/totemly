@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { useAppState } from "@/entities/auth/model/useAppState";
 import { characterRepository } from "@/entities/character/api/characterRepository";
@@ -430,6 +430,9 @@ export function DailyPlanPage() {
   // ?date=YYYY-MM-DD from the calendar
   const [searchParams] = useSearchParams();
   const dateParam = searchParams.get("date");
+  /** the first plan right after onboarding: «Что у тебя сегодня?», goal chips, «Пропустить» → home */
+  const firstPlan = searchParams.get("first") === "1";
+  const navigate = useNavigate();
   const [openedAt] = useState(() => serverNow());
   const [chosenTarget, setTarget] = useState<PlanTarget | null>(null);
   const target: PlanTarget | null =
@@ -579,6 +582,7 @@ export function DailyPlanPage() {
     setSkills(charSkills.map((s) => toSkillView(enrichSkillWithStats(s), attributes)));
     setExistingSkillNames(charSkills.map((s) => s.name));
     pushToast(`В план добавлено: ${result.quests.length}`);
+    if (firstPlan) navigate("/app", { replace: true });
     void queryClient.invalidateQueries({
       queryKey: ["character", characterId, "character-skills"],
     });
@@ -680,11 +684,18 @@ export function DailyPlanPage() {
           existingQuests={existingTimed}
           onApplied={handleAiPlanApplied}
           onManual={openManualForm}
+          {...(firstPlan
+            ? {
+                heading: target === "tomorrow" ? "Что у тебя на завтра?" : "Что у тебя сегодня?",
+                suggestions: profile?.onboardingGoals ?? [],
+                onSkip: () => navigate("/app", { replace: true }),
+              }
+            : {})}
         />
       )}
 
       {/* Quests of the day in time order (the timeline lives in the «Календарь» tab) */}
-      {quests.length > 0 ? (
+      {firstPlan ? null : quests.length > 0 ? (
         <>
           <p className={styles.sectionTitle}>
             {pendingCount > 0 ? "Квесты дня" : "Все выполнено!"}
@@ -712,7 +723,7 @@ export function DailyPlanPage() {
       )}
 
       {/* Append to the plan: by text (a new parse adds to the date) or manually */}
-      <div className={styles.addSection} ref={addSectionRef}>
+      <div className={styles.addSection} ref={addSectionRef} hidden={firstPlan && !showAddForm}>
         {showAddForm ? (
           <AddQuestForm
             onAdd={handleAddQuest}

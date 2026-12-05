@@ -12,6 +12,7 @@ import { addDays } from "@/shared/lib/userDay";
 import { Button } from "@/shared/ui/Button/ui/Button";
 import { Loading } from "@/shared/ui/Loading/ui/Loading";
 
+import { appendSuggestion, suggestionLine } from "../model/planSuggestions";
 import { useAiDayPlan } from "../model/useAiDayPlan";
 import styles from "./AiDayPlan.module.scss";
 import { PlanItemCard } from "./PlanItemCard";
@@ -27,6 +28,12 @@ interface AiDayPlanProps {
   onApplied: (result: ApplyDayPlanResult) => void | Promise<void>;
   /** scroll to / open the manual quest form */
   onManual: () => void;
+  /** the input title (default «Опиши план на день»); the first plan after onboarding asks «Что у тебя сегодня?» */
+  heading?: string;
+  /** quick lines from the onboarding goals: a tap appends «{goal} 30 мин» to the text */
+  suggestions?: readonly string[];
+  /** «Пропустить» under the button (the first plan) */
+  onSkip?: () => void;
 }
 
 function ErrorBanner({
@@ -118,6 +125,9 @@ export function AiDayPlan({
   existingQuests,
   onApplied,
   onManual,
+  heading = "Опиши план на день",
+  suggestions = [],
+  onSkip,
 }: AiDayPlanProps) {
   const flow = useAiDayPlan({ planDate, dayStartTime, existingQuests, onApplied });
 
@@ -136,7 +146,7 @@ export function AiDayPlan({
     return (
       <section className={styles.section} aria-label="План текстом">
         <label className={styles.sectionTitle} htmlFor="ai-day-plan-text">
-          Опиши план на день
+          {heading}
         </label>
         {flow.error && (
           <ErrorBanner
@@ -155,6 +165,22 @@ export function AiDayPlan({
           placeholder="Например: в 7 пробежка 30 минут, потом работа до 6, вечером английский и купить продукты."
           data-testid="day-plan-text"
         />
+        {suggestions.length > 0 && (
+          <div className={styles.chips} data-testid="plan-suggestions">
+            {suggestions
+              .filter((g) => !flow.text.toLowerCase().includes(g.toLowerCase()))
+              .map((goal) => (
+                <button
+                  key={goal}
+                  type="button"
+                  className={styles.chip}
+                  onClick={() => flow.setText(appendSuggestion(flow.text, goal))}
+                >
+                  + {suggestionLine(goal)}
+                </button>
+              ))}
+          </div>
+        )}
         <p className={styles.counter}>
           {length}/{DAY_PLAN_LIMITS.textMax} · черновик сохраняется автоматически
         </p>
@@ -166,6 +192,16 @@ export function AiDayPlan({
         >
           ✦ Составить план
         </Button>
+        {onSkip && (
+          <button
+            type="button"
+            className={styles.linkButton}
+            onClick={onSkip}
+            data-testid="plan-skip"
+          >
+            Пропустить
+          </button>
+        )}
       </section>
     );
   }

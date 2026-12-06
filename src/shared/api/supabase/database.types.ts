@@ -1003,6 +1003,7 @@ export type Database = {
           claimed_at: string;
           step: string;
         };
+        ComputedFields: never;
         Insert: {
           character_id: string;
           claimed_at: string;
@@ -1022,6 +1023,25 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      onboarding_classify_usage: {
+        Row: {
+          count: number;
+          day: string;
+          ip_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          count?: number;
+          day: string;
+          ip_hash: string;
+        };
+        Update: {
+          count?: number;
+          day?: string;
+          ip_hash?: string;
+        };
+        Relationships: [];
       };
       profiles: {
         Row: {
@@ -1437,6 +1457,8 @@ export type Database = {
         Returns: string;
       };
       _check_skill_name: { Args: { p_name: string }; Returns: string };
+      _class_native_attributes: { Args: { p_class: string }; Returns: string[] };
+      _clean_onboarding_profile: { Args: { p_profile: Json }; Returns: Json };
       _complete_quest_core: {
         Args: { p_character_id: string; p_quest_id: string; p_skill_id: string };
         Returns: Json;
@@ -1528,6 +1550,10 @@ export type Database = {
       _normalize_skill_name: { Args: { p_name: string }; Returns: string };
       _now: { Args: Record<PropertyKey, never>; Returns: string };
       _og_image_owner: { Args: { p_user_id: string }; Returns: string };
+      _onboarding_classify_take: {
+        Args: { p_ip_hash: string };
+        Returns: boolean;
+      };
       _own_skill_name: {
         Args: { p_character_id: string; p_skill_id: string };
         Returns: string;

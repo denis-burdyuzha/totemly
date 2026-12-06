@@ -7,8 +7,8 @@ import { CLASS_IDS, Q1_OPTIONS, Q2_OPTIONS } from "./quiz.ts";
 
 export const LIMITS = {
   textMax: 600,
-  /** the whole AI answer — after that the rule answers */
-  timeoutMs: 8_000,
+  /** the whole AI answer — after that the rule answers (a cold first call took ~8.4 s on 06.12: 8 s was too tight) */
+  timeoutMs: 10_000,
   perIpPerDay: 10,
   perProjectPerDay: 500,
   lineMax: 120,

@@ -3,8 +3,8 @@ import { env } from "@/shared/config/env";
 import type { ClassRecommendation } from "../model/draft";
 import { CLASS_IDS, type Q1Key, type Q2Key, ruleClass } from "../model/quiz";
 
-/** The client waits a bit longer than the function's own 8 s AI budget */
-const CLIENT_TIMEOUT_MS = 11_000;
+/** The client waits a bit longer than the function's own 10 s AI budget */
+const CLIENT_TIMEOUT_MS = 13_000;
 
 /** By the rule on this device — when the function is unreachable or answers with an error */
 export function recommendByRule(q1: Q1Key, q2: Q2Key): ClassRecommendation {

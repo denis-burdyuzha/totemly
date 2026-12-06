@@ -1,7 +1,7 @@
 /**
  * The core of onboarding-classify (no Deno APIs): the rule answers when the text is empty, a limit is hit, or the
- * model fails / is late (8 s in all) — the client never sees an error. A line over 120 characters gets one retry
- * within the same 8 s, then a cut at a clause boundary (fitLine). User texts are not stored or logged anywhere.
+ * model fails / is late (10 s in all) — the client never sees an error. A line over 120 characters gets one retry
+ * within the same 10 s, then a cut at a clause boundary (fitLine). User texts are not stored or logged anywhere.
  */
 import type { AiProvider } from "../_shared/ai/provider.ts";
 import { buildUserPrompt, SYSTEM_PROMPT, TOOL_NAME } from "./prompt.ts";

@@ -11,6 +11,8 @@ import { dailyReportRepository } from "@/entities/daily-report/api/dailyReportRe
 import type { ApplyDayReportResult } from "@/entities/daily-report/model/aiDayReport";
 import type { DayCompletionResult } from "@/entities/daily-report/model/dailyReportTypes";
 import { useUserToday } from "@/entities/profile/model/useProfile";
+import { NewbieTip } from "@/features/first-tips/NewbieTip";
+import tipStyles from "@/features/first-tips/NewbieTip.module.scss";
 import { rewardsOf, useRewardQueue } from "@/features/rewards/model/useRewardQueue";
 import { RewardOverlay } from "@/features/rewards/ui/RewardOverlay";
 import { supabase } from "@/shared/api/supabase/client";
@@ -263,20 +265,23 @@ export function DailyReportPage() {
 
   // AI day report (text → parse → preview → apply)
   return (
-    <AiDayReport
-      reportDate={reportDate}
-      skills={skills}
-      plannedQuestTitles={plannedQuestTitles}
-      onApplied={handleApplied}
-      onCompleteWithoutParsing={(text) => void handleCompleteWithoutParsing(text)}
-      completingWithoutParsing={submitting}
-      // the page's date can go stale if it stays open past the day boundary
-      lockedReason={
-        isDateEditable(reportDate, getUserDayDate(serverNow(), dayStartTime))
-          ? null
-          : DATE_NOT_EDITABLE_MESSAGE
-      }
-    />
+    <>
+      <NewbieTip tip="report" className={tipStyles.pageTip} />
+      <AiDayReport
+        reportDate={reportDate}
+        skills={skills}
+        plannedQuestTitles={plannedQuestTitles}
+        onApplied={handleApplied}
+        onCompleteWithoutParsing={(text) => void handleCompleteWithoutParsing(text)}
+        completingWithoutParsing={submitting}
+        // the page's date can go stale if it stays open past the day boundary
+        lockedReason={
+          isDateEditable(reportDate, getUserDayDate(serverNow(), dayStartTime))
+            ? null
+            : DATE_NOT_EDITABLE_MESSAGE
+        }
+      />
+    </>
   );
 }
 

@@ -997,6 +997,32 @@ export type Database = {
         };
         Relationships: [];
       };
+      newbie_steps: {
+        Row: {
+          character_id: string;
+          claimed_at: string;
+          step: string;
+        };
+        Insert: {
+          character_id: string;
+          claimed_at: string;
+          step: string;
+        };
+        Update: {
+          character_id?: string;
+          claimed_at?: string;
+          step?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "newbie_steps_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;
@@ -1591,6 +1617,7 @@ export type Database = {
       };
       cancel_challenge: { Args: { p_challenge_id: string }; Returns: boolean };
       change_class: { Args: { p_class: string }; Returns: Json };
+      claim_newbie_step: { Args: { p_step: string }; Returns: Json };
       complete_onboarding: {
         Args: {
           p_character_name: string;

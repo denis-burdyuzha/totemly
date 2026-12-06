@@ -22,7 +22,7 @@ import {
 import { characterClasses } from "@/entities/character/model/classes";
 import { formName } from "@/entities/character/model/formNames";
 import { gainLines, type HoursGain } from "@/entities/character/model/gainsTypes";
-import { topRelics } from "@/entities/character/model/relics";
+import { RELIC_THRESHOLDS, topRelics } from "@/entities/character/model/relics";
 import { pickTitleSkill, toSkillView } from "@/entities/character/model/skillPresentation";
 import { useCharacterData } from "@/entities/character/model/useCharacterData";
 import { useRecentGains } from "@/entities/character/model/useRecentGains";
@@ -37,7 +37,9 @@ import { StreakBlock } from "@/entities/character/ui/Streak";
 import { AwardsBadge, useMyAwards } from "@/entities/league";
 import { useProfile } from "@/entities/profile/model/useProfile";
 import { ClassCardSheet } from "@/features/class-card/ui/ClassCardSheet";
+import { NewbieTip } from "@/features/first-tips/NewbieTip";
 import { FriendsToday } from "@/features/friends/ui/FriendsToday";
+import { NewbiePathCard } from "@/features/newbie-path/ui/NewbiePathCard";
 import { OgImagesSync } from "@/features/og/ui/OgImagesSync";
 import { SkillSheet } from "@/features/skills/ui/SkillSheet";
 import { serverNow } from "@/shared/lib/serverClock";
@@ -417,6 +419,11 @@ const HomePage = () => {
         </div>
       </section>
 
+      {/* «Путь новичка»: the first 14 days, until all five steps are taken */}
+      {character.createdAt && (
+        <NewbiePathCard characterId={character.id} createdAt={character.createdAt} />
+      )}
+
       {/* ══════════════════════════════════════════════════════════
           ATTRIBUTES — number only, no progress bar
       ══════════════════════════════════════════════════════════ */}
@@ -457,6 +464,13 @@ const HomePage = () => {
       ══════════════════════════════════════════════════════════ */}
       <RevealSection>
         <h2 className={styles.sectionTitle}>Навыки</h2>
+        <NewbieTip tip="skill" when={characterSkills.length > 0} />
+        {characterSkills.length > 0 && relicProgress && topRelics(relicProgress).length === 0 && (
+          <p className={styles.relicsEmpty} data-testid="relics-empty">
+            Первая реликвия — за {RELIC_THRESHOLDS[1]} часов в одном навыке.{" "}
+            <Link to="/app/plan">Запланировать</Link>
+          </p>
+        )}
         {characterSkills.length > 0 ? (
           <div className={styles.skillsList}>
             {skillViews.map((skill) => (
@@ -474,7 +488,16 @@ const HomePage = () => {
           <Card className={styles.emptyCard}>
             <EmptyState
               title="Навыков пока нет"
-              description="Добавь навык к квесту в Дневном плане — и он появится здесь после выполнения."
+              description="Напиши план дня — навыки появятся из твоих квестов."
+              action={
+                <Link
+                  to="/app/plan"
+                  className={styles.emptyAction}
+                  data-testid="skills-empty-action"
+                >
+                  Открыть план
+                </Link>
+              }
             />
           </Card>
         )}

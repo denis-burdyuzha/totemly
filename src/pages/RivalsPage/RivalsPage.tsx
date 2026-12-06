@@ -1,9 +1,13 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { useChallengeAttention } from "@/entities/challenge";
 import { ChallengesSection } from "@/features/challenges/ui/ChallengesSection";
+import { NewbieTip } from "@/features/first-tips/NewbieTip";
 import { FriendsPage } from "@/features/friends/ui/FriendsPage";
 import { LeagueSection } from "@/features/league/ui/LeagueSection";
+import { claimNewbieStepQuietly } from "@/features/newbie-path/model/useNewbiePath";
 
 import styles from "./RivalsPage.module.scss";
 
@@ -24,6 +28,12 @@ export function RivalsPage() {
   const [params, setParams] = useSearchParams();
   const section = parseSection(params.get("section"));
   const attention = useChallengeAttention();
+  const queryClient = useQueryClient();
+
+  // «Путь новичка»: «Загляни в Соперники»
+  useEffect(() => {
+    void claimNewbieStepQuietly("rivals", queryClient);
+  }, [queryClient]);
 
   const select = (next: Section) =>
     setParams(next === "league" ? {} : { section: next }, { replace: true });
@@ -52,6 +62,7 @@ export function RivalsPage() {
           </button>
         ))}
       </div>
+      <NewbieTip tip="rivals" />
       {section === "league" ? (
         <LeagueSection />
       ) : section === "friends" ? (

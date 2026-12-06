@@ -19,6 +19,7 @@ import type { DailyPlan, NewQuestInput, Quest } from "@/entities/daily-plan/mode
 import type { LeagueEligibilityProfile } from "@/entities/daily-plan/model/leagueEligibility";
 import { QuestLeagueMark } from "@/entities/daily-plan/ui/QuestLeagueMark";
 import { useProfile, useUserToday } from "@/entities/profile/model/useProfile";
+import { NewbieTip } from "@/features/first-tips/NewbieTip";
 import {
   type CompletingQuest,
   useDeferredQuestCompletion,
@@ -37,6 +38,7 @@ import {
   isDateEditable,
   type PlanTarget,
 } from "@/shared/lib/userDay";
+import { Button } from "@/shared/ui/Button/ui/Button";
 import { Card } from "@/shared/ui/Card/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState/ui/EmptyState";
 import { Loading } from "@/shared/ui/Loading/ui/Loading";
@@ -697,6 +699,7 @@ export function DailyPlanPage() {
       {/* Quests of the day in time order (the timeline lives in the «Календарь» tab) */}
       {firstPlan ? null : quests.length > 0 ? (
         <>
+          <NewbieTip tip="questDone" when={completedCount > 0} />
           <p className={styles.sectionTitle}>
             {pendingCount > 0 ? "Квесты дня" : "Все выполнено!"}
           </p>
@@ -717,7 +720,12 @@ export function DailyPlanPage() {
         <div className={styles.emptyQuestsWrap}>
           <EmptyState
             title="Квестов нет"
-            description="Опиши план текстом или добавь первый квест вручную."
+            description="Опиши день парой фраз — квесты со временем появятся сами."
+            action={
+              <Button size="sm" onClick={focusTextInput} data-testid="empty-plan-action">
+                Описать день
+              </Button>
+            }
           />
         </div>
       )}

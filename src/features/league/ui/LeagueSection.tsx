@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, CircleHelp, UserCheck } from "lucide-react";
 import { type CSSProperties, Fragment, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { ATTRIBUTE_COLORS, isAttributeKey } from "@/entities/character/model/aspect";
 import { characterClasses } from "@/entities/character/model/classes";
@@ -16,6 +17,7 @@ import {
   ZONE_SIZE,
 } from "@/entities/league";
 import { Button } from "@/shared/ui/Button/ui/Button";
+import { EmptyState } from "@/shared/ui/EmptyState/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState/ui/ErrorState";
 import { Loading } from "@/shared/ui/Loading/ui/Loading";
 
@@ -28,6 +30,7 @@ import { LeagueRulesSheet } from "./LeagueRulesSheet";
 export function LeagueSection() {
   const league = useMyLeague();
   const [rulesOpen, setRulesOpen] = useState(false);
+  const navigate = useNavigate();
   const [selected, setSelected] = useState<LeagueMember | null>(null);
 
   if (league.isLoading) return <Loading label="Загружаем лигу…" />;
@@ -53,7 +56,23 @@ export function LeagueSection() {
     <div className={styles.section} data-testid="league-section">
       <LeagueHeader data={data} aspectColor={aspectColor} onRules={() => setRulesOpen(true)} />
       <TodayLine data={data} />
-      <MemberList data={data} onSelect={setSelected} />
+      {data.members.length <= 1 ? (
+        <EmptyState
+          title="В группе пока только ты"
+          description="Очки лиги — за план, поставленный заранее, и вечерний отчёт. Соперники подтянутся."
+          action={
+            <Button
+              size="sm"
+              onClick={() => navigate("/app/plan")}
+              data-testid="league-empty-action"
+            >
+              Составить план
+            </Button>
+          }
+        />
+      ) : (
+        <MemberList data={data} onSelect={setSelected} />
+      )}
 
       <LeagueRulesSheet open={rulesOpen} onClose={() => setRulesOpen(false)} />
       <LeagueMemberSheet member={selected} onClose={() => setSelected(null)} />

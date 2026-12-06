@@ -1,4 +1,6 @@
-﻿import { useAppState } from "@/entities/auth/model/useAppState";
+﻿import { Link } from "react-router-dom";
+
+import { useAppState } from "@/entities/auth/model/useAppState";
 import { classVoice } from "@/entities/character/model/classVoice";
 import { useCharacter } from "@/entities/character/model/useCharacter";
 import type { DayCompletionResult } from "@/entities/daily-report/model/dailyReportTypes";
@@ -90,7 +92,16 @@ export function DayCompletionView({ result, isFresh = false }: DayCompletionView
           <Card>
             <EmptyState
               title="Квесты сегодня не были выполнены"
-              description="Сегодня квесты не были отмечены выполненными — это нормально, завтра новый день."
+              description="Это нормально — завтра новый день. Поставь план заранее, и день начнётся с готовых квестов."
+              action={
+                <Link
+                  to="/app/plan"
+                  className={styles.emptyAction}
+                  data-testid="report-empty-action"
+                >
+                  План на завтра
+                </Link>
+              }
             />
           </Card>
         )

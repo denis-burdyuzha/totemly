@@ -76,6 +76,22 @@ anon сохраняет SELECT на справочниках на будущее
   insert `daily_plans`, update `profiles.username` — 42501; update `display_name` — ок; RPC create/delete_quest — ок;
   anon update/select `characters` — 42501, select `attribute_definitions` — ок.
 
+## Онбординг, классы, «Путь новичка» (06.12.2026, `onboarding.md`, `classes.md`)
+
+- **`onboarding-classify` — единственная Edge Function без входа** (`--no-verify-jwt`): сверяет `apikey` с
+  публичными ключами окружения (иначе 401), лимиты 10/сутки на хэш IP и 500/сутки на проект. IP хранится только
+  как `sha256(ONBOARDING_IP_SALT + ip)`; текст ответа не сохраняется и не логируется. Таблица
+  `onboarding_classify_usage` — RLS без политик, без грантов; `_onboarding_classify_take` — только service_role.
+- `profiles.onboarding_profile` (jsonb: q1, q2, recommended_class, chosen_class, source, goals) — клиент только
+  читает (UPDATE на колонку не выдан), пишет `complete_onboarding`; ключи чистит `_clean_onboarding_profile`.
+- `complete_onboarding` сам генерирует технический `username` (`u_` + 8 hex); клиент его не передаёт и нигде не
+  показывает.
+- `change_class(p_class)` и `claim_newbie_step(p_step)` — SECURITY DEFINER, `auth.uid()`, EXECUTE только
+  authenticated. `newbie_steps` — RLS, SELECT своих, запись только через RPC; plan/quest/report проверяются по
+  данным, XP — через общий журнал, очки лиги не трогает.
+- Тесты: `supabase/tests/onboarding_classify.test.ts`, `onboarding_v2.test.ts`, `classes.test.ts`,
+  `newbie_path.test.ts`.
+
 ## Публичная страница, og, «Мой путь» (05.12.2026, `public.md`)
 
 **anon может вызывать ровно эти RPC** (всё остальное — REVOKE PUBLIC/anon):

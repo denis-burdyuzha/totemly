@@ -26,7 +26,7 @@ SCSS Modules + CSS-токены (dark-first), Supabase (Postgres/Auth/RLS, Edge 
 src/app/                router (router.tsx), layouts (AppShell, Guest/ProtectedLayout), providers
 src/pages/              HomePage (персонаж), Landing, Login, AuthCallback, AvatarPlaygroundPage (/dev/avatar)
 src/widgets/            header, bottom-navigation
-src/features/           onboarding (визард + RPC), daily-plan (DailyPlanPage), daily-report (DailyReportPage)
+src/features/           onboarding (AI-подбор класса, reveal), newbie-path, daily-plan, daily-report, class-card
 src/entities/auth/      useAppState() — Auth Gate (loading | unauthenticated | needs-onboarding | ready)
 src/entities/character/ model: типы, формулы XP/уровня/формы, avatarEngine.ts, avatarTypes.ts
                         api: characterRepository; ui/ModularAvatar/ — рендер аватара
@@ -98,8 +98,8 @@ solution-style с `"files": []`). Все прошлые отчёты «tsc ✅ 0
 Социальный слой (28.11.2026, `social.md`): имя с бан-листом, серия с недельной заморозкой, друзья по коду/ссылке
 `/invite/:code`; данные друзей — только RPC, отбирающие поля (`features/friends`).
 Реликвии и витрина (`relics-and-showcase.md`), отчёт/отметки — сегодня и вчера; ник, `/c/:handle`, og, «Мой путь» — `public.md`.
-AI-разбор отчёта и AI-план дня (26.11.2026). Следующий шаг — экспорт плана во внешние календари через фид-подписку.
-Supabase CLI: Docker не запускать; `db push --remote`, типы — `gen types --linked`; телефон — `phone-testing.md`.
+AI-разбор отчёта и AI-план дня (26.11.2026); онбординг с AI-подбором класса, «Путь новичка», классы (06.12.2026).
+Следующий шаг — экспорт плана во внешние календари (фид-подписка). Supabase CLI: Docker не запускать; `db push --remote`, типы — `gen types --linked`; телефон — `phone-testing.md`.
 
 ## ПРАВИЛА работы
 
@@ -140,7 +140,7 @@ Supabase CLI: Docker не запускать; `db push --remote`, типы — `
 - [social.md](docs/ai-context/social.md) — имя, серия, друзья, приглашение; [challenges.md](docs/ai-context/challenges.md) — вызовы и союзы.
 - [relics-and-showcase.md](docs/ai-context/relics-and-showcase.md) — реликвии, даты отчёта, витрина и картинка.
 - [league.md](docs/ai-context/league.md) — лига и обзор; [simulator.md](docs/ai-context/simulator.md) — боты (перед бетой `sim:disable`).
-- [security.md](docs/ai-context/security.md) — доступ к данным; [public.md](docs/ai-context/public.md) — ник, публичная страница, og, «Мой путь»; [deploy.md](docs/ai-context/deploy.md) — Cloudflare Pages.
+- [onboarding.md](docs/ai-context/onboarding.md) — онбординг и путь новичка; [classes.md](docs/ai-context/classes.md) — классы; [security.md](docs/ai-context/security.md) — доступ к данным; [public.md](docs/ai-context/public.md) — ник, публичная страница, og, «Мой путь»; [deploy.md](docs/ai-context/deploy.md) — Cloudflare Pages.
 - [progress.md](docs/ai-context/progress.md) — что сделано, текущий статус, открытые задачи, расхождения, результат сборки.
 
 ## Инструкция себе

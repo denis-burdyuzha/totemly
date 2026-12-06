@@ -62,7 +62,7 @@
   font-size: var(--font-size-md, 1rem);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--class-accent);
     outline-offset: 2px;
   }
 }
@@ -100,7 +100,7 @@
   font-size: var(--font-size-md, 1rem);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--class-accent);
     outline-offset: 2px;
   }
 
@@ -147,7 +147,7 @@
   }
 
   &:checked {
-    background: var(--color-primary);
+    background: var(--class-accent);
   }
 
   &:checked::after {
@@ -160,7 +160,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--class-accent);
     outline-offset: 2px;
   }
 }
@@ -175,7 +175,7 @@
   text-decoration: none;
 
   &:hover {
-    color: var(--color-primary);
+    color: var(--class-accent-text);
   }
 }
 
@@ -199,7 +199,7 @@
 
 .publicUrl {
   font-size: var(--font-size-sm);
-  color: var(--color-primary);
+  color: var(--class-accent-text);
   overflow-wrap: anywhere;
 }
 
@@ -260,6 +260,6 @@
 .eventAmount {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-primary);
+  color: var(--class-accent-text);
   white-space: nowrap;
 }

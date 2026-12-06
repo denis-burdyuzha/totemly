@@ -186,10 +186,8 @@ async function createBot(spec: BotSpec, registeredOn: string, time: string): Pro
     userId,
     "complete_onboarding",
     {
-      username: `bot_${spec.n}`,
       character_name: spec.name,
       class_id: spec.classId,
-      starting_directions: ["learning"],
       local_date: registeredOn,
     },
     at(0),

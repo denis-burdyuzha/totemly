@@ -44,6 +44,7 @@ describe("complete_quest", () => {
       skillXpGained: 20,
       skillLevel: 2,
       new_relics: [], // 1 h of «Бег» — below the first threshold
+      native_bonus: false, // endurance isn't native for the explorer (20261206120000)
     });
 
     const state = await db.query<{

@@ -1,4 +1,4 @@
-import type { CharacterClass, StartingDirection } from "./types";
+import type { CharacterClass } from "./types";
 
 export const characterClasses: CharacterClass[] = [
   {
@@ -15,7 +15,7 @@ export const characterClasses: CharacterClass[] = [
     description: "Создаёт новое, превращает идеи в реальные вещи и развивает мастерство.",
     motto: "Превращай идеи в реальность",
     avatarIcon: "🛠",
-    accentColor: "#f59e0b",
+    accentColor: "#f5c542",
   },
   {
     id: "explorer",
@@ -23,7 +23,7 @@ export const characterClasses: CharacterClass[] = [
     description: "Изучает мир, получает новый опыт и постоянно расширяет свои горизонты.",
     motto: "Познавай неисследованное",
     avatarIcon: "🔭",
-    accentColor: "#3b82f6",
+    accentColor: "#f5a524",
   },
   {
     id: "strategist",
@@ -31,7 +31,7 @@ export const characterClasses: CharacterClass[] = [
     description: "Планирует действия, управляет ресурсами и добивается целей системно.",
     motto: "Точный расчёт — верная победа",
     avatarIcon: "♟",
-    accentColor: "#818cf8",
+    accentColor: "#2f6fd6",
   },
   {
     id: "wanderer",
@@ -39,16 +39,6 @@ export const characterClasses: CharacterClass[] = [
     description: "Ищет свой путь, пробует новое и развивается через разнообразный опыт.",
     motto: "Твой путь создаётся каждым шагом",
     avatarIcon: "🧭",
-    accentColor: "#22c55e",
+    accentColor: "#3fa463",
   },
-];
-
-export const startingDirections: StartingDirection[] = [
-  { id: "programming", label: "Программирование" },
-  { id: "fitness", label: "Фитнес" },
-  { id: "learning", label: "Обучение" },
-  { id: "career", label: "Карьера" },
-  { id: "finance", label: "Финансы" },
-  { id: "social", label: "Социальное" },
-  { id: "creativity", label: "Творчество" },
 ];

@@ -44,7 +44,7 @@
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--color-primary);
+  color: var(--class-accent-text);
   font-family: inherit;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
@@ -58,7 +58,7 @@
 .line {
   display: block;
   height: 3px;
-  background: var(--color-primary);
+  background: var(--class-accent);
   transform-origin: left center;
   animation-name: undoCountdown;
   animation-timing-function: linear;

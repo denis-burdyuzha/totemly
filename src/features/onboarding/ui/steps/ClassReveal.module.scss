@@ -1,0 +1,154 @@
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(100dvh - var(--space-6) - var(--space-8));
+  padding-top: var(--space-4);
+  text-align: center;
+}
+
+.myth {
+  min-height: 3em;
+  max-width: 340px;
+  margin: 0;
+  font-size: var(--font-size-md, 1rem);
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--color-text-secondary);
+  animation: blink 0.8s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.avatarSlot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 220px;
+  height: 220px;
+}
+
+.cub {
+  position: relative;
+  z-index: 1;
+  display: flex;
+}
+
+.silhouette {
+  filter: brightness(0) drop-shadow(0 0 18px rgb(255 255 255 / 0.25));
+}
+
+.halo {
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--reveal-accent) 0%, transparent 68%);
+  opacity: 0.35;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.className {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+  color: var(--reveal-accent);
+}
+
+.line {
+  max-width: 360px;
+  margin: 0;
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+.final {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.other {
+  align-self: center;
+  padding: var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.skipHint {
+  position: absolute;
+  bottom: 0;
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--color-text-disabled);
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pickerTitle {
+  margin: 0;
+  font-size: var(--font-size-xl, 1.5rem);
+  font-weight: var(--font-weight-bold);
+}
+
+.pickerActions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  background: var(--color-bg);
+
+  > * {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}

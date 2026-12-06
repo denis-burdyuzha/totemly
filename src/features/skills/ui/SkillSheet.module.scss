@@ -192,11 +192,24 @@
 
 .iconBtnActive {
   border-color: var(--color-primary);
-  color: var(--color-primary);
+  color: var(--class-accent-text);
 }
 
 .error {
   margin: 0;
   font-size: var(--font-size-sm);
   color: var(--color-danger);
+}
+
+/* the native bonus of the class (+10% skill XP) */
+.native {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--class-accent-soft);
+  color: var(--class-accent-text);
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: var(--font-weight-semibold);
 }

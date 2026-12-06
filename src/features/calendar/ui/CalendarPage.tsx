@@ -20,6 +20,7 @@ import {
 import type { CalendarQuest, QuestUpdateInput } from "@/entities/daily-plan/model/dailyPlanTypes";
 import { questLeagueStatus } from "@/entities/daily-plan/model/leagueEligibility";
 import { useProfile, useUserToday } from "@/entities/profile/model/useProfile";
+import { NewbieTip } from "@/features/first-tips/NewbieTip";
 import {
   type CompletingQuest,
   useDeferredQuestCompletion,
@@ -30,6 +31,7 @@ import { RewardOverlay } from "@/features/rewards/ui/RewardOverlay";
 import type { QuestCompletionResult } from "@/shared/api/supabase/rpcTypes";
 import { dayLabel } from "@/shared/lib/dayLabel";
 import { addDays, DATE_NOT_EDITABLE_MESSAGE, isDateEditable } from "@/shared/lib/userDay";
+import { Button } from "@/shared/ui/Button/ui/Button";
 import { ErrorState } from "@/shared/ui/ErrorState/ui/ErrorState";
 import { Loading } from "@/shared/ui/Loading/ui/Loading";
 
@@ -322,12 +324,21 @@ export function CalendarPage() {
         </button>
       </div>
 
+      <NewbieTip tip="calendar" when={dayQuests.length > 0 || view === "week"} />
+
       {view === "day" ? (
         <>
           {dayQuests.length === 0 && (
-            <p className={styles.emptyHint}>
-              На этот день квестов нет. Нажми на шкалу, чтобы добавить квест на это время.
-            </p>
+            <div className={styles.emptyHint} data-testid="calendar-empty">
+              <p>На этот день квестов нет. Нажми на шкалу, чтобы добавить квест на это время.</p>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => navigate(`/app/plan?date=${date}`)}
+              >
+                Спланировать текстом
+              </Button>
+            </div>
           )}
           <CalendarDayView
             date={date}

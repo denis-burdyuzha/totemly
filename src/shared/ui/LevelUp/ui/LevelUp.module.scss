@@ -38,7 +38,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 
-  color: var(--color-primary);
+  color: var(--class-accent-text);
 
   animation: labelIn 400ms ease-out 150ms both;
 }
@@ -65,6 +65,16 @@
   color: var(--color-text-secondary);
 
   animation: labelIn 400ms ease-out 500ms both;
+}
+
+.subtitle {
+  max-width: 280px;
+  font-size: var(--font-size-sm);
+  font-style: italic;
+  text-align: center;
+  color: var(--class-accent-text);
+
+  animation: labelIn 400ms ease-out 700ms both;
 }
 
 @keyframes fadeIn {

@@ -1,11 +1,12 @@
 import { useState } from "react";
 
 import { ATTRIBUTE_COLORS, ATTRIBUTE_LABELS_RU } from "@/entities/character/model/aspect";
+import { isNativeSkill, NATIVE_BONUS_PERCENT } from "@/entities/character/model/classMeta";
 import type { SkillGain } from "@/entities/character/model/gainsTypes";
 import { relicProgressText, type RelicTier } from "@/entities/character/model/relics";
 import { SKILL_FORM_DOT_COLOR, skillFormStatus } from "@/entities/character/model/skillForm";
 import { getSkillColor, type SkillView } from "@/entities/character/model/skillPresentation";
-import type { AttributeKey } from "@/entities/character/model/types";
+import type { AttributeKey, CharacterClassId } from "@/entities/character/model/types";
 import { AttributeRune } from "@/entities/character/ui/AttributeRuneRing";
 import { Relic } from "@/entities/character/ui/Relic";
 import { SkillIcon } from "@/entities/character/ui/SkillBadge";
@@ -31,6 +32,8 @@ interface Props {
   attributeValues: Partial<Record<AttributeKey, number>>;
   today: string;
   dayStartTime: string;
+  /** the character's class — the «Родной +10%» mark (docs/ai-context/classes.md) */
+  classId?: CharacterClassId | null;
   onClose: () => void;
 }
 
@@ -45,6 +48,7 @@ export function SkillSheet({
   attributeValues,
   today,
   dayStartTime,
+  classId = null,
   onClose,
 }: Props) {
   return (
@@ -60,6 +64,7 @@ export function SkillSheet({
           attributeValues={attributeValues}
           today={today}
           dayStartTime={dayStartTime}
+          classId={classId}
         />
       )}
     </Drawer>
@@ -74,6 +79,7 @@ function SkillSheetBody({
   attributeValues,
   today,
   dayStartTime,
+  classId,
 }: Omit<Props, "skill" | "onClose"> & { skill: SkillView }) {
   const { notify } = useNotifications();
   const { rename, setIcon } = useSkillEdit(characterId);
@@ -128,6 +134,15 @@ function SkillSheetBody({
             Уровень {skill.level} · {skill.rank}
           </p>
           <p className={styles.meta}>Всего {formatTotalHours(skill.totalHours ?? 0)}</p>
+          {isNativeSkill(classId, skill.attributes) && (
+            <span
+              className={styles.native}
+              title="Характеристика навыка — родная для твоего класса: навык получает больше опыта"
+              data-testid="skill-sheet-native"
+            >
+              Родной +{NATIVE_BONUS_PERCENT}%
+            </span>
+          )}
         </div>
       </header>
 

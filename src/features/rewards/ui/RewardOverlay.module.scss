@@ -24,7 +24,7 @@
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-primary);
+  color: var(--class-accent-text);
 }
 
 .relic {
@@ -33,6 +33,15 @@
   place-items: center;
   width: 128px;
   height: 128px;
+}
+
+.voice {
+  margin: 0;
+  max-width: 300px;
+  font-size: var(--font-size-sm);
+  font-style: italic;
+  text-align: center;
+  color: var(--class-accent-text);
 }
 
 .text {

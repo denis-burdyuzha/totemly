@@ -479,6 +479,7 @@ export type Database = {
       characters: {
         Row: {
           class: string | null;
+          class_changed_at: string | null;
           created_at: string;
           id: string;
           level: number;
@@ -490,6 +491,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           class?: string | null;
+          class_changed_at?: string | null;
           created_at?: string;
           id?: string;
           level?: number;
@@ -500,6 +502,7 @@ export type Database = {
         };
         Update: {
           class?: string | null;
+          class_changed_at?: string | null;
           created_at?: string;
           id?: string;
           level?: number;
@@ -994,6 +997,52 @@ export type Database = {
         };
         Relationships: [];
       };
+      newbie_steps: {
+        Row: {
+          character_id: string;
+          claimed_at: string;
+          step: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          character_id: string;
+          claimed_at: string;
+          step: string;
+        };
+        Update: {
+          character_id?: string;
+          claimed_at?: string;
+          step?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "newbie_steps_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      onboarding_classify_usage: {
+        Row: {
+          count: number;
+          day: string;
+          ip_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          count?: number;
+          day: string;
+          ip_hash: string;
+        };
+        Update: {
+          count?: number;
+          day?: string;
+          ip_hash?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;
@@ -1008,6 +1057,7 @@ export type Database = {
           og_hash: string | null;
           og_updated_at: string | null;
           onboarding_completed: boolean;
+          onboarding_profile: Json | null;
           public_profile: boolean;
           share_daily_summary: boolean;
           timezone: string | null;
@@ -1028,6 +1078,7 @@ export type Database = {
           og_hash?: string | null;
           og_updated_at?: string | null;
           onboarding_completed?: boolean;
+          onboarding_profile?: Json | null;
           public_profile?: boolean;
           share_daily_summary?: boolean;
           timezone?: string | null;
@@ -1047,6 +1098,7 @@ export type Database = {
           og_hash?: string | null;
           og_updated_at?: string | null;
           onboarding_completed?: boolean;
+          onboarding_profile?: Json | null;
           public_profile?: boolean;
           share_daily_summary?: boolean;
           timezone?: string | null;
@@ -1405,6 +1457,8 @@ export type Database = {
         Returns: string;
       };
       _check_skill_name: { Args: { p_name: string }; Returns: string };
+      _class_native_attributes: { Args: { p_class: string }; Returns: string[] };
+      _clean_onboarding_profile: { Args: { p_profile: Json }; Returns: Json };
       _complete_quest_core: {
         Args: { p_character_id: string; p_quest_id: string; p_skill_id: string };
         Returns: Json;
@@ -1496,6 +1550,10 @@ export type Database = {
       _normalize_skill_name: { Args: { p_name: string }; Returns: string };
       _now: { Args: Record<PropertyKey, never>; Returns: string };
       _og_image_owner: { Args: { p_user_id: string }; Returns: string };
+      _onboarding_classify_take: {
+        Args: { p_ip_hash: string };
+        Returns: boolean;
+      };
       _own_skill_name: {
         Args: { p_character_id: string; p_skill_id: string };
         Returns: string;
@@ -1584,13 +1642,15 @@ export type Database = {
         Returns: Json;
       };
       cancel_challenge: { Args: { p_challenge_id: string }; Returns: boolean };
+      change_class: { Args: { p_class: string }; Returns: Json };
+      claim_newbie_step: { Args: { p_step: string }; Returns: Json };
       complete_onboarding: {
         Args: {
           p_character_name: string;
           p_class_id: string;
+          p_day_start_time?: string;
           p_local_date?: string;
-          p_starting_directions: string[];
-          p_username: string;
+          p_onboarding_profile?: Json;
         };
         Returns: Json;
       };

@@ -14,6 +14,8 @@ import styles from "./LevelUp.module.scss";
 interface LevelUpProps {
   level: number;
   title?: string;
+  /** the class voice line under the title (docs/ai-context/classes.md) */
+  subtitle?: string | null;
   onComplete?: () => void;
 }
 
@@ -22,7 +24,7 @@ const AUTO_DISMISS_MS = 2500;
 const HIT_MS = 250;
 const LEVEL_COLORS = ["#a855f7", "#6366f1", "#ffffff", "#c4b5fd"];
 
-export function LevelUp({ level, title = "Новый уровень", onComplete }: LevelUpProps) {
+export function LevelUp({ level, title = "Новый уровень", subtitle, onComplete }: LevelUpProps) {
   const reduce = useReducedMotion() ?? false;
   const impact = useRef<ImpactHandle>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -78,6 +80,12 @@ export function LevelUp({ level, title = "Новый уровень", onComplete
         </motion.span>
 
         <span className={styles.title}>{title}</span>
+
+        {subtitle && (
+          <span className={styles.subtitle} data-testid="level-up-voice">
+            {subtitle}
+          </span>
+        )}
 
         <span className={styles.sparkle}>✦</span>
       </div>

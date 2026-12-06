@@ -9,6 +9,8 @@ export interface Character {
   totalXp: number;
   /** ISO timestamp — when the character was created (= the start of the user's journey) */
   createdAt: string;
+  /** When the class was changed (once, in the first 7 days); only on the own character */
+  classChangedAt?: string | null;
 }
 
 /**
